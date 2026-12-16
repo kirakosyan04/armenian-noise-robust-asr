@@ -45,6 +45,9 @@ decoder layers are fine-tuned using the ASR CTC objective.
 
 ## Research Experiments
 
+[Detailed research experiments](experiments/README.md)
+
+
 ### 1. Layer-wise Representation Analysis
 
 Clean and noisy versions of the same audio were passed
