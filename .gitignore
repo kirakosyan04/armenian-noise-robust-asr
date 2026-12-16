@@ -3,3 +3,22 @@ checkpoints/
 .venv/
 __pycache__/
 .DS_Store
+
+# Model weights
+final_model/
+*.pt
+*.pth
+*.nemo
+*.ckpt
+
+# Python environments
+.venv*/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.DS_Store
+
+# Local datasets and logs
+data/
+checkpoints/
+logs/

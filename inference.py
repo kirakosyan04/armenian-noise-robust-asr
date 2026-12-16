@@ -6,6 +6,7 @@ import numpy as np
 import soundfile as sf
 
 from pathlib import Path
+from huggingface_hub import hf_hub_download
 from modelscope.pipelines import pipeline
 from modelscope.utils.constant import Tasks
 from nemo.collections.asr.models import (
@@ -36,7 +37,10 @@ class ArmenianNoiseRobustASR(torch.nn.Module):
         self.frcrn = p.model.model
 
         checkpoint = torch.load(
-            root / "final_model/frcrn_step270.pt",
+            hf_hub_download(
+                repo_id="Davit22419/armenian-noise-robust-asr",
+                filename="frcrn_step270.pt",
+            ),
             map_location="cpu",
             weights_only=False
         )
@@ -48,7 +52,11 @@ class ArmenianNoiseRobustASR(torch.nn.Module):
         del checkpoint
 
         self.asr = EncDecHybridRNNTCTCBPEModel.restore_from(
-            str(root / "final_model/fastconformer.nemo"),
+            hf_hub_download(
+                repo_id="nvidia/stt_hy_fastconformer_hybrid_large_pc",
+                filename="stt_hy_fastconformer_hybrid_large_pc.nemo",
+                revision="353b40909f02cf5b74a577294822d8c73fbb1ca1",
+            ),
             map_location="cpu"
         ).eval()
 
