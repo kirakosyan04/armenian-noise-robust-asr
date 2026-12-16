@@ -98,6 +98,9 @@ on ASR-oriented speech enhancement.
 Selected FRCRN decoder layers were fine-tuned directly
 using CTC loss while keeping FastConformer frozen.
 
+Only **811,562 parameters** of FRCRN were trainable,
+while all FastConformer parameters remained frozen.
+
 The final evaluated checkpoint was taken at step 270.
 
 ## Evaluation Methodology
