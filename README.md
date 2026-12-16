@@ -1,6 +1,6 @@
 # Noise-Robust Armenian Speech Recognition
 
-[![CI](https://github.com/kirakosyan04/armenian-noise-robust-asr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kirakosyan04/armenian-noise-robust-asr/actions/workflows/ci.yml)
+[![CI](https://github.com/kirakosyan04/armenian-noise-robust-asr/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/kirakosyan04/armenian-noise-robust-asr/actions/workflows/ci.yml)
 
 
 An ASR research project focused on improving Armenian
