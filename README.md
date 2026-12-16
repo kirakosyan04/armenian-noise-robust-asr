@@ -19,7 +19,7 @@ Evaluated on 800 held-out audio samples.
 
 ```mermaid
 flowchart LR
-    A[Noisy Audio] --> B[Fine-tuned FRCRN (denoiser)]
+    A[Noisy Audio] --> B[Fine-tuned FRCRN]
     B --> C[Enhanced Audio]
     C --> D[Frozen FastConformer]
     D --> E[CTC Decoder]
