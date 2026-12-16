@@ -1,3 +1,4 @@
+from jiwer import wer, cer
 import os
 import sys
 import time
