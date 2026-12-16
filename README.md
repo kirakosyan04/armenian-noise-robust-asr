@@ -95,13 +95,8 @@ necessarily improve the ASR objective.
 Based on these experiments, the final approach focused
 on ASR-oriented speech enhancement.
 
-Selected FRCRN decoder layers were fine-tuned directly
-using CTC loss while keeping FastConformer frozen.
+Selected FRCRN decoder layers, comprising **811,562 trainable parameters**, were fine-tuned using CTC loss while keeping FastConformer frozen.
 
-Only **811,562 parameters** of FRCRN were trainable,
-while all FastConformer parameters remained frozen.
-
-The final evaluated checkpoint was taken at step 270.
 
 ## Evaluation Methodology
 
