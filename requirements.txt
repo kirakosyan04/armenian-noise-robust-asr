@@ -12,3 +12,5 @@ sentencepiece==0.2.3
 addict==2.4.0
 simplejson==4.3.0
 six==1.17.0
+
+jiwer==4.0.0

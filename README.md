@@ -119,6 +119,14 @@ were used as evaluation metrics.
 
 Spaces were excluded from CER calculations.
 
+WER and CER are computed at the corpus level by
+aggregating edit errors across all evaluation samples
+and dividing by the total number of reference words
+or characters, respectively.
+
+The reported results were independently reproduced
+from all 800 evaluation records.
+
 ## Evaluation Results
 
 ### Word Error Rate

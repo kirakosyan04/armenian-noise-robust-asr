@@ -22,3 +22,6 @@ __pycache__/
 data/
 checkpoints/
 logs/
+
+/assets/wer_results.png
+/assets/cer_results.png
