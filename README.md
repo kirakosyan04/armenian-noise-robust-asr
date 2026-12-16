@@ -128,7 +128,7 @@ Spaces were excluded from CER calculations.
 | Strong | 41.26% | 37.50% |
 | Overall | 33.18% | 28.72% |
 
-![WER Results](assets/wer_results.png)
+
 
 ### Character Error Rate
 
@@ -140,7 +140,7 @@ Spaces were excluded from CER calculations.
 | Strong | 21.35% | 18.37% |
 | Overall | 16.11% | 13.27% |
 
-![CER Results](assets/cer_results.png)
+
 
 Detailed aggregate results are available in
 [evaluation/summary.csv](evaluation/summary.csv).
