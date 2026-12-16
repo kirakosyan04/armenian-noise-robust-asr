@@ -1,126 +1,209 @@
-# Noise-Robust Armenian ASR
+# Noise-Robust Armenian Speech Recognition
 
-**Author:** Davit Kirakosyan
+An ASR research project focused on improving Armenian
+speech recognition under noisy acoustic conditions.
 
-**ACA Final Project**
+Developed by Davit Kirakosyan as a final Machine Learning
+Engineer project at Armenian Code Academy (ACA).
 
-## Overview
+## Key Results
 
-An Armenian automatic speech recognition system
-designed to improve recognition accuracy under
-noisy acoustic conditions.
+Evaluated on 800 held-out audio samples.
+
+| Metric | Baseline | Proposed Model | Relative Reduction |
+|---|---:|---:|---:|
+| WER | 33.18% | 28.72% | 13.46% |
+| CER | 16.11% | 13.27% | 17.60% |
 
 ## Architecture
 
-Noisy Audio
-    -> Fine-tuned FRCRN (Step 270)
-    -> Mel Spectrogram
-    -> NVIDIA FastConformer Encoder
-    -> CTC Decoder
-    -> Armenian Text
+```mermaid
+flowchart LR
+    A[Noisy Audio] --> B[Fine-tuned FRCRN]
+    B --> C[Enhanced Audio]
+    C --> D[Frozen FastConformer]
+    D --> E[CTC Decoder]
+    E --> F[Armenian Text]
+```
 
-## Training Methodology
+The proposed system integrates FRCRN speech enhancement
+with NVIDIA FastConformer Hybrid.
 
-- FRCRN was fine-tuned using CTC loss.
-- FastConformer parameters remained frozen.
-- Selected FRCRN decoder layers were trainable.
-- Learning rate: 1e-5.
-- Gradient accumulation: 8.
-- Final checkpoint: optimizer step 270.
-- 15 different environmental noise types.
+FastConformer remains frozen, while selected FRCRN
+decoder layers are fine-tuned using the ASR CTC objective.
+
+## Dataset and Noise Augmentation
+
+- Approximately 60 hours of clean Armenian speech
+  available for training.
+- 15 different noise types.
+- Three noise intensity levels: weak, medium and strong.
+- Noise intensity ranges were selected with the goal of
+  preserving human speech intelligibility, even under
+  strong noise conditions.
+- Separate training and evaluation datasets.
+
+## Research Experiments
+
+### 1. Layer-wise Representation Analysis
+
+Clean and noisy versions of the same audio were passed
+through all 17 FastConformer encoder blocks.
+
+Cosine similarity was used to investigate how internal
+representations changed throughout the encoder.
+
+The analysis revealed that representation similarity
+generally increased in deeper encoder blocks.
+
+### 2. Cosine Similarity Optimization
+
+Representation alignment was investigated as a training
+objective.
+
+However, improving cosine similarity alone did not
+produce satisfactory improvements in transcription
+accuracy.
+
+A high cosine similarity does not necessarily imply
+equal representation magnitudes or identical downstream
+token probabilities.
+
+### 3. Relative Frobenius Distance
+
+Relative Frobenius distance was investigated to account
+for differences between corresponding representation
+values rather than only their directions.
+
+Representation alignment alone remained insufficient
+for reliably improving ASR performance.
+
+### 4. Gradient Conflict Analysis
+
+The gradients of the CTC objective and representation
+distance objectives were analyzed.
+
+Conflicting gradient directions were observed, showing
+that reducing representation distance does not
+necessarily improve the ASR objective.
+
+### 5. Final Approach
+
+Based on these experiments, the final approach focused
+on ASR-oriented speech enhancement.
+
+Selected FRCRN decoder layers were fine-tuned directly
+using CTC loss while keeping FastConformer frozen.
+
+The final evaluated checkpoint was taken at step 270.
+
+## Evaluation Methodology
+
+Both the baseline and proposed model use CTC decoding.
+
+Evaluation was performed on 800 held-out audio samples:
+
+| Noise Level | Samples |
+|---|---:|
+| Clean | 120 |
+| Weak | 80 |
+| Medium | 360 |
+| Strong | 240 |
+| Total | 800 |
+
+Word Error Rate (WER) and Character Error Rate (CER)
+were used as evaluation metrics.
+
+Spaces were excluded from CER calculations.
 
 ## Evaluation Results
 
-Evaluation was performed on 800 audio samples.
+### Word Error Rate
 
-Baseline: NVIDIA FastConformer without enhancement.
+| Noise Level | FastConformer | Proposed Model |
+|---|---:|---:|
+| Clean | 5.46% | 6.01% |
+| Weak | 14.13% | 11.36% |
+| Medium | 41.29% | 34.28% |
+| Strong | 41.26% | 37.50% |
+| Overall | 33.18% | 28.72% |
 
-Proposed model: FRCRN Step 270 + FastConformer.
+![WER Results](assets/wer_results.png)
 
-| Noise level | Samples | Baseline WER | Our WER | Baseline CER | Our CER |
-|---|---:|---:|---:|---:|---:|
-| Clean | 120 | 5.46% | 6.01% | 1.64% | 1.84% |
-| Weak | 80 | 14.13% | 11.36% | 4.84% | 3.88% |
-| Medium | 360 | 41.29% | 34.28% | 20.10% | 15.89% |
-| Strong | 240 | 41.26% | 37.50% | 21.35% | 18.37% |
-| Overall | 800 | 33.18% | 28.72% | 16.11% | 13.27% |
+### Character Error Rate
 
-### Overall Improvement
+| Noise Level | FastConformer | Proposed Model |
+|---|---:|---:|
+| Clean | 1.64% | 1.84% |
+| Weak | 4.84% | 3.88% |
+| Medium | 20.10% | 15.89% |
+| Strong | 21.35% | 18.37% |
+| Overall | 16.11% | 13.27% |
 
-- Absolute WER reduction: 4.47 percentage points.
-- Relative WER reduction: 13.46%.
-- Absolute CER reduction: 2.84 percentage points.
-- Relative CER reduction: 17.60%.
+![CER Results](assets/cer_results.png)
 
-The proposed model improves recognition across
-all noisy categories, with a small degradation
-on clean speech.
+Detailed aggregate results are available in
+[evaluation/summary.csv](evaluation/summary.csv).
+
+## Limitations
+
+- Slight performance degradation on clean speech.
+- Recognition errors remain under strong noise.
+- Noise intensity selection was based on perceptual
+  intelligibility rather than a formal listening study.
+- Evaluation primarily focuses on synthetic noise.
+- Further evaluation on real-world noisy recordings
+  is needed.
 
 ## Installation
 
-Prerequisites:
+Python 3.11 is recommended.
 
-- Python 3.11
-- Git
-- Git LFS
-- Internet connection for dependency installation
-  and initial FRCRN model initialization
+```bash
+git clone https://github.com/kirakosyan04/armenian-noise-robust-asr.git
+cd armenian-noise-robust-asr
 
-Clone the repository:
+python3.11 -m venv .venv
+source .venv/bin/activate
 
-    git lfs install
-    git clone https://github.com/kirakosyan04/armenian-noise-robust-asr.git
-    cd armenian-noise-robust-asr
-    git lfs pull
-
-Create a virtual environment:
-
-    python3.11 -m venv .venv
-    source .venv/bin/activate
-
-Install dependencies:
-
-    python -m pip install --upgrade pip
-    python -m pip install -r requirements.txt
+pip install -r requirements.txt
+```
 
 ## Inference
 
-Provide a WAV audio file sampled at 16 kHz.
+Provide a 16 kHz Armenian audio file:
 
-    python inference.py /path/to/audio.wav
+```bash
+python inference.py path/to/audio.wav
+```
 
-The model automatically selects CUDA, Apple MPS,
-or CPU, depending on availability.
+Model weights are downloaded automatically and cached
+locally during the first execution.
 
-The output is recognized Armenian text.
+## Model Weights
 
-## Repository Structure
+- [Fine-tuned FRCRN checkpoint](https://huggingface.co/Davit22419/armenian-noise-robust-asr)
+- [NVIDIA FastConformer Hybrid](https://huggingface.co/nvidia/stt_hy_fastconformer_hybrid_large_pc)
 
-    armenian-noise-robust-asr/
-    ├── final_model/
-    │   ├── frcrn_step270.pt
-    │   └── fastconformer.nemo
-    ├── inference.py
-    ├── requirements.txt
-    ├── .gitattributes
-    └── README.md
+Large model files are hosted externally rather than
+included in the current GitHub source tree.
 
-## Model Credits
+## References and Credits
 
-NVIDIA FastConformer:
-https://huggingface.co/nvidia/stt_hy_fastconformer_hybrid_large_pc
+- [FRCRN paper](https://arxiv.org/abs/2206.07293)
+- [FastConformer paper](https://arxiv.org/abs/2305.05084)
+- [Original FRCRN model](https://modelscope.cn/models/iic/speech_frcrn_ans_cirm_16k)
+- NVIDIA NeMo
+- Armenian Code Academy
 
-FRCRN base model:
-https://modelscope.cn/models/iic/speech_frcrn_ans_cirm_16k
+The original FRCRN model was modified through
+ASR-oriented fine-tuning. FastConformer weights
+remain unchanged.
 
-FRCRN fine-tuning and system integration:
-Davit Kirakosyan.
+Original model licenses and attribution apply.
 
-## Model Licenses
+## Author
 
-- NVIDIA FastConformer: CC BY 4.0.
-  https://creativecommons.org/licenses/by/4.0/legalcode
-  Original NVIDIA weights are unchanged.
-- FRCRN: Apache License 2.0.
-  Original model by Alibaba/iic.
-  Modified by Davit Kirakosyan through CTC-based fine-tuning (Step 270).
+Davit Kirakosyan
+
+Machine Learning Engineer — ACA Final Project
